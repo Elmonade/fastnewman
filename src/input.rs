@@ -1,33 +1,35 @@
-use std::{fs, path::PathBuf};
+use std::{collections::HashMap, fs, path::PathBuf};
 
 #[derive(Debug)]
 pub struct EdgeList {
-    nodes: Vec<Node>,
+    nodes: HashMap<usize, Node>,
 }
 
 impl EdgeList {
     fn new() -> Self {
-        EdgeList { nodes: Vec::new() }
+        EdgeList {
+            nodes: HashMap::new(),
+        }
     }
 
     fn add_edge(&mut self, node_origin: usize, edge: usize) {
-        let mut is_found = false;
-        self.nodes.iter_mut().for_each(|node| {
-            if node.origin == node_origin {
-                node.add(edge);
-                is_found = true;
+        match self.nodes.get_mut(&node_origin) {
+            Some(node) => node.add(edge),
+            None => {
+                let _ = self.nodes.insert(node_origin, Node::new(node_origin, edge));
             }
-        });
-        if !is_found {
-            self.nodes.push(Node::new(node_origin, edge));
         }
+    }
+
+    pub fn nodes(&self) -> &HashMap<usize, Node> {
+        &self.nodes
     }
 }
 
 #[derive(Debug)]
-struct Node {
-    origin: usize,
-    edges: Vec<usize>,
+pub struct Node {
+    pub origin: usize,
+    pub edges: Vec<usize>,
 }
 
 impl Node {
@@ -47,10 +49,12 @@ pub fn read(path: PathBuf) -> EdgeList {
     match fs::read_to_string(&path) {
         Ok(content) => {
             for line in content.lines() {
-                let origin: Vec<&str> = line.split(" ").collect();
+                let origin: Vec<&str> = line.split_whitespace().collect();
                 let origin_number: usize = origin[0].parse().unwrap();
                 let dest_number: usize = origin[1].parse().unwrap();
+                // Add edge in both directions for undirected graph
                 edge_list.add_edge(origin_number, dest_number);
+                edge_list.add_edge(dest_number, origin_number);
             }
         }
         Err(e) => eprintln!("Cannot read file {:?}: {}", path, e),
