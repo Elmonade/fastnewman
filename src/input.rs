@@ -2,7 +2,7 @@ use std::{collections::HashMap, fs, path::PathBuf};
 
 #[derive(Debug)]
 pub struct EdgeList {
-    nodes: HashMap<usize, Node>,
+    pub nodes: HashMap<usize, Node>,
 }
 
 impl EdgeList {
@@ -28,15 +28,15 @@ impl EdgeList {
 
 #[derive(Debug)]
 pub struct Node {
-    pub origin: usize,
+    pub _origin: usize,
     pub edges: Vec<usize>,
 }
 
 impl Node {
-    fn new(origin: usize, dest: usize) -> Self {
+    fn new(_origin: usize, dest: usize) -> Self {
         let mut edges = Vec::new();
         edges.push(dest);
-        Node { origin, edges }
+        Node { _origin, edges }
     }
 
     fn add(&mut self, edge: usize) {
@@ -59,6 +59,5 @@ pub fn read(path: PathBuf) -> EdgeList {
         }
         Err(e) => eprintln!("Cannot read file {:?}: {}", path, e),
     }
-
     edge_list
 }
